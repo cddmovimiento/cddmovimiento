@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_acceso_apps_sale_order_line" model="ir.rule">
+        <field name="name">Acceso de apps: solo pedidos con tarea y de sus empresas</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <!-- La tarea puede apuntar al pedido o a una de sus líneas, según la versión de Odoo 17.
+             'any' y no '!=' False: la búsqueda de tasks_ids devuelve todos los pedidos con '!='. -->
+        <field name="domain_force">[
+            ('company_id', 'in', company_ids),
+            ('order_id', 'any', [
+                '|',
+                ('tasks_ids', 'any', [('id', '!=', False)]),
+                ('order_line', 'any', [('task_id', '!=', False)]),
+            ]),
+        ]</field>
+        <field name="groups" eval="[(4, ref('group_acceso_apps'))]"/>
+    </record>
+</odoo>

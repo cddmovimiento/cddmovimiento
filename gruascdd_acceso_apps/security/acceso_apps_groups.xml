@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sin usuarios ni grupos implicados: se asigna a mano, solo a las cuentas de las apps. -->
+    <record id="group_acceso_apps" model="res.groups">
+        <field name="name">Acceso de apps</field>
+        <field name="comment">Solo para las cuentas con las que las apps de Flota y Servicio externo entran a Odoo. No asignar a personas.</field>
+    </record>
+</odoo>
