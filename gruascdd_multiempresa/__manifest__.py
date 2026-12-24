@@ -15,6 +15,7 @@
     ],
     "data": [
         "views/res_config_settings.xml",
+        "views/project_task.xml",
     ],
     "installable": True,
     "application": False,
