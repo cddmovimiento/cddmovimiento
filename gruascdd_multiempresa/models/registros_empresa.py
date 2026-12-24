@@ -21,9 +21,12 @@ class RegistroUnidadMixin(models.AbstractModel):
     _name = "gruascdd.registro.unidad.mixin"
     _inherit = "gruascdd.perfil.mixin"
     _description = "Registro de unidad con empresa"
+    _perfil_opcion_borrado = True
+    _perfil_archivar_exige_perfil = True
 
     # Sin valor por omisión: al instalar, Odoo lo pondría en todos los registros existentes.
     company_id = fields.Many2one("res.company", string="Empresa", index=True)
+    active = fields.Boolean(string="Activo", default=True, help="Archivado, deja de contar como última lectura.")
 
     @api.model
     def _empresa_que_manda(self, unidad, tarea):
@@ -45,7 +48,11 @@ class RegistroUnidadMixin(models.AbstractModel):
             sin_tarea = self.env["project.task"].sudo()
             empresa = self._empresa_que_manda(unidad, sin_tarea).id or vals.get("company_id") or self.env.company.id
             nuevos.append({**vals, **self._valores_empresa(unidad, sin_tarea), "company_id": empresa})
-        return super().create(nuevos)
+        registros = super().create(nuevos)
+        archivados = registros.filtered(lambda r: not r.active)
+        if archivados:
+            archivados._perfil_revisar_archivado({"active": True})
+        return registros
 
     def write(self, vals):
         if "company_id" in vals and not vals["company_id"]:
@@ -123,6 +130,7 @@ class FleetVehicleGas(models.Model):
 class ProjectBinnacle(models.Model):
     _name = "project.binnacle"
     _inherit = ["gruascdd.perfil.mixin", "project.binnacle"]
+    _perfil_opcion_borrado = True
 
     # El nombre no se puede cambiar: CDD Servicio Externo ya lee y escribe "company_id".
     company_id = fields.Many2one(
@@ -204,13 +212,15 @@ class ProjectBinnacle(models.Model):
     def write(self, vals):
         self.check_access_rights("write")
         self.check_access_rule("write")
+        # gruascdd actualiza las lecturas que generó; que las encuentre aunque estén archivadas.
+        self = self.with_context(active_test=False)
         if "company_id" not in vals:
-            return super().write(vals)
+            return super(ProjectBinnacle, self).write(vals)
         vals = dict(vals)
         enviada = _id(vals.pop("company_id"))
         if not enviada and self.sudo().filtered("company_id"):
             raise ValidationError(_("La empresa de la bitácora no puede quedar vacía."))
-        res = super().write(vals) if vals else True
+        res = super(ProjectBinnacle, self).write(vals) if vals else True
         for linea in self:
             empresa = self._manda_la_tarea(linea.sudo().parent_id, enviada)
             if empresa and empresa != linea.sudo().company_id.id:
@@ -219,6 +229,13 @@ class ProjectBinnacle(models.Model):
                 models.Model.write(linea, {"company_id": empresa})
                 linea._perfil_revisar("write")
         return res
+
+    @api.model
+    def unlink(self):
+        # Antes que gruascdd, que primero borra las lecturas con sudo().
+        self.check_access_rights("unlink")
+        self.check_access_rule("unlink")
+        return super(ProjectBinnacle, self.with_context(active_test=False)).unlink()
 
 
 def _dominio_de_ids(cr, operator, value):

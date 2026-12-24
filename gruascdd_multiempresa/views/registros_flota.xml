@@ -6,6 +6,8 @@
         <field name="inherit_id" ref="gruascdd.fleet_vehicle_gas_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='date']" position="after">
+                <!-- Solo con este campo en la vista ofrece Odoo "Archivar". -->
+                <field name="active" invisible="1" groups="gruascdd_multiempresa.perfil_supervisor"/>
                 <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                 <field name="task_id" groups="base.group_multi_company"/>
                 <field name="vehicle_company_id" groups="base.group_multi_company"/>
@@ -20,6 +22,7 @@
         <field name="inherit_id" ref="gruascdd.fleet_vehicle_gas_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//tree" position="inside">
+                <field name="active" column_invisible="1" groups="gruascdd_multiempresa.perfil_supervisor"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show" options="{'no_create': True}"/>
                 <field name="task_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="vehicle_company_id" groups="base.group_multi_company" optional="hide"/>
@@ -38,6 +41,10 @@
                 <filter name="sin_empresa" string="Sin empresa" domain="[('company_id', '=', False)]"/>
                 <filter name="empresa_cruzada" string="Casos cruzados" domain="[('empresa_cruzada', '=', True)]"/>
             </xpath>
+            <xpath expr="//group" position="before">
+                <separator/>
+                <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
+            </xpath>
             <xpath expr="//group" position="inside">
                 <filter name="groupby_company" string="Empresa" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
             </xpath>
@@ -50,6 +57,8 @@
         <field name="inherit_id" ref="gruascdd.fleet_vehicle_hourmeter_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='date']" position="after">
+                <!-- Solo con este campo en la vista ofrece Odoo "Archivar". -->
+                <field name="active" invisible="1" groups="gruascdd_multiempresa.perfil_supervisor"/>
                 <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
             </xpath>
         </field>
@@ -61,6 +70,7 @@
         <field name="inherit_id" ref="gruascdd.fleet_vehicle_hourmeter_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//tree" position="inside">
+                <field name="active" column_invisible="1" groups="gruascdd_multiempresa.perfil_supervisor"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show" options="{'no_create': True}"/>
             </xpath>
         </field>
@@ -74,6 +84,10 @@
             <xpath expr="//group" position="before">
                 <field name="company_id" groups="base.group_multi_company"/>
                 <filter name="sin_empresa" string="Sin empresa" domain="[('company_id', '=', False)]"/>
+            </xpath>
+            <xpath expr="//group" position="before">
+                <separator/>
+                <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
             </xpath>
             <xpath expr="//group" position="inside">
                 <filter name="groupby_company" string="Empresa" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>

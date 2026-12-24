@@ -6,6 +6,7 @@ from .sale_order import HORAS_DEL_PEDIDO
 class ProjectTask(models.Model):
     _name = "project.task"
     _inherit = ["gruascdd.perfil.mixin", "project.task"]
+    _perfil_opcion_borrado = True
 
     gruas_mostrar_ubicacion = fields.Boolean(compute="_compute_gruas_opciones", compute_sudo=True)
     gruas_ocultar_modelo = fields.Boolean(compute="_compute_gruas_opciones", compute_sudo=True)
@@ -38,6 +39,20 @@ class ProjectTask(models.Model):
             and (self.create_uid == self.env.user or self.env.user in self.user_ids)
         )
 
+    @api.model
+    def _perfil_motivo(self, operation):
+        motivo = super()._perfil_motivo(operation)
+        if motivo and operation == "unlink" and not super()._perfil_motivo("write"):
+            # Los pendientes personales sí se pueden eliminar: se revisa tarea por tarea.
+            return False
+        return motivo
+
+    def _perfil_motivo_registros(self, operation):
+        if operation == "unlink" and super()._perfil_motivo("unlink"):
+            if any(not tarea._perfil_exento() for tarea in self.sudo()):
+                return self._perfil_mensaje_borrado()
+        return super()._perfil_motivo_registros(operation)
+
     def _perfil_impide_editar(self):
         return bool(self._perfil_motivo("write") or self._perfil_motivo_registros("write"))
 
@@ -66,3 +81,16 @@ class ProjectTask(models.Model):
         # El reporte muestra la placa y los nombres de la cuadrilla. En un
         # servicio cruzado son de la otra empresa y la persona no podría abrirlos.
         return super().get_binnacle_ids().sudo()
+
+
+class ProjectProject(models.Model):
+    _inherit = "project.project"
+
+    def unlink(self):
+        # Odoo elimina primero el proyecto y después sus tareas, que para entonces
+        # ya no tienen proyecto y parecerían pendientes personales.
+        tareas = self.with_context(active_test=False).tasks
+        if tareas:
+            tareas.check_access_rights("unlink")
+            tareas._perfil_revisar("unlink")
+        return super().unlink()

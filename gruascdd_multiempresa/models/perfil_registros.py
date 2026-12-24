@@ -11,6 +11,7 @@ class FleetVehicle(models.Model):
 class FleetVehicleOdometer(models.Model):
     _name = "fleet.vehicle.odometer"
     _inherit = [MIXIN, "fleet.vehicle.odometer"]
+    _perfil_opcion_borrado = True
 
     def _perfil_empresa(self):
         return self.vehicle_id.company_id
@@ -24,6 +25,7 @@ class FleetVehicleLogServices(models.Model):
 class FleetVehicleBinnacleServices(models.Model):
     _name = "fleet.vehicle.binnacle.services"
     _inherit = [MIXIN, "fleet.vehicle.binnacle.services"]
+    _perfil_limita_borrado = False
 
     def _perfil_empresa(self):
         return self.parent_id.company_id
@@ -32,6 +34,7 @@ class FleetVehicleBinnacleServices(models.Model):
 class FleetVehicleVerificationList(models.Model):
     _name = "fleet.vehicle.verification.list"
     _inherit = [MIXIN, "fleet.vehicle.verification.list"]
+    _perfil_limita_borrado = False
 
     def _perfil_empresa(self):
         return self.parent_id.company_id
@@ -40,6 +43,7 @@ class FleetVehicleVerificationList(models.Model):
 class FleetVehicleFailureList(models.Model):
     _name = "fleet.vehicle.failure.list"
     _inherit = [MIXIN, "fleet.vehicle.failure.list"]
+    _perfil_limita_borrado = False
 
     def _perfil_empresa(self):
         return self.parent_id.company_id
