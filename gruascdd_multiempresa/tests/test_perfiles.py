@@ -104,6 +104,20 @@ class TestPerfiles(TransactionCase, DatosPerfiles):
                     self.assertEqual(self._crea(registro, nuevos, usuario), perfil != "consulta")
                     self.assertEqual(self._edita(registro, cambios, usuario), perfil != "consulta")
 
+    def test_abre_tarea_con_empleados_sin_ver_su_nomina(self):
+        self.tarea.employee_ids = self.empleado
+        for perfil, usuario in self.usuarios.items():
+            with self.subTest(perfil=perfil):
+                self.env.invalidate_all()
+                datos = self.tarea.with_user(usuario).web_read({"employee_ids": {"fields": {"display_name": {}}}})
+                self.assertEqual(datos[0]["employee_ids"][0]["display_name"], self.empleado.name)
+                for campo in ("rfc", "no_cuenta"):
+                    self.env.invalidate_all()
+                    with self.assertRaises(AccessError):
+                        self.empleado.with_user(usuario).read([campo])
+                    with self.assertRaises(AccessError):
+                        self.empleado.with_user(usuario)[campo]
+
     def test_consulta_manda_sobre_otros_grupos(self):
         consulta = self.usuarios["consulta"]
         casos = self._casos()

@@ -3,6 +3,7 @@ from . import res_config_settings
 from . import res_users
 from . import perfil_mixin
 from . import perfil_registros
+from . import hr_employee
 from . import project_task
 from . import sale_order
 from . import registros_empresa
