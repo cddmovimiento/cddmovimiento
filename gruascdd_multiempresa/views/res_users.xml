@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_search" model="ir.ui.view">
+        <field name="name">res.users.search.gruascdd.multiempresa</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='Inactive']" position="after">
+                <separator/>
+                <filter name="internos_sin_perfil" string="Internos sin perfil"
+                        domain="[('share', '=', False), ('groups_id', 'not in', [%(perfil_consulta)d])]"/>
+                <filter name="grupos_sobre_perfil" string="Con grupos por encima de su perfil"
+                        domain="[('groups_id', 'in', [%(perfil_consulta)d]),
+                                 ('groups_id', 'not in', [%(perfil_administrador)d]),
+                                 ('groups_id', 'in', [%(project.group_project_manager)d,
+                                                      %(industry_fsm.group_fsm_manager)d,
+                                                      %(fleet.fleet_group_manager)d])]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

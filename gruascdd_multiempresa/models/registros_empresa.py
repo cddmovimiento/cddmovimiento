@@ -19,6 +19,7 @@ class RegistroUnidadMixin(models.AbstractModel):
     se mueve con ella.
     """
     _name = "gruascdd.registro.unidad.mixin"
+    _inherit = "gruascdd.perfil.mixin"
     _description = "Registro de unidad con empresa"
 
     # Sin valor por omisión: al instalar, Odoo lo pondría en todos los registros existentes.
@@ -58,6 +59,7 @@ class RegistroUnidadMixin(models.AbstractModel):
         res = super().write(vals)
         for registro in cambian:
             registro._actualizar_origen(conservar="company_id" in vals)
+        cambian._perfil_revisar("write")
         return res
 
     def _actualizar_origen(self, tarea=None, conservar=False):
@@ -119,7 +121,8 @@ class FleetVehicleGas(models.Model):
 
 
 class ProjectBinnacle(models.Model):
-    _inherit = "project.binnacle"
+    _name = "project.binnacle"
+    _inherit = ["gruascdd.perfil.mixin", "project.binnacle"]
 
     # El nombre no se puede cambiar: CDD Servicio Externo ya lee y escribe "company_id".
     company_id = fields.Many2one(
@@ -174,6 +177,8 @@ class ProjectBinnacle(models.Model):
     def create(self, vals_list):
         if not vals_list:
             return self.browse()
+        # Antes que gruascdd, que primero genera diésel, horómetro y odómetro con sudo().
+        self.check_access_rights("create")
         nuevos = []
         for vals in vals_list:
             tarea = self.env["project.task"].sudo().browse(
@@ -197,6 +202,8 @@ class ProjectBinnacle(models.Model):
     # las apps modificar y borrar bitácoras.
     @api.model
     def write(self, vals):
+        self.check_access_rights("write")
+        self.check_access_rule("write")
         if "company_id" not in vals:
             return super().write(vals)
         vals = dict(vals)
@@ -210,6 +217,7 @@ class ProjectBinnacle(models.Model):
                 # Directo a Odoo: el write de gruascdd volvería a escribir
                 # fechas y valores de diésel, horómetro y odómetro.
                 models.Model.write(linea, {"company_id": empresa})
+                linea._perfil_revisar("write")
         return res
 
 

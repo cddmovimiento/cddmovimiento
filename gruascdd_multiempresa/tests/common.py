@@ -54,7 +54,8 @@ class DatosMultiempresa(DatosAcceso):
             "odometer_init": 10, "odometer_end": 20,
             "hourmeter_init": 100, "hourmeter_end": 106,
             "gasolina": 35.5,
-            "gruero_id": cls.empleado.id,
+            # Los tres: el reporte diario de gruascdd_report falla si falta alguno.
+            "gruero_id": cls.empleado.id, "ayudante_id": cls.empleado.id, "tercer_ayudante_id": cls.empleado.id,
             **valores,
         }
 
