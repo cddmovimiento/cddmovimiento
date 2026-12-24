@@ -5,10 +5,6 @@ class ResCompany(models.Model):
     _inherit = "res.company"
 
     # Todas nacen apagadas: una empresa sin opciones encendidas trabaja como antes del módulo.
-    gruas_mostrar_ubicacion = fields.Boolean(
-        string='Mostrar "Ubicación" en lugar de "Pozo"',
-        help='En las tareas de esta empresa, el campo "Pozo" se muestra como "Ubicación". El dato es el mismo.',
-    )
     gruas_ocultar_modelo = fields.Boolean(
         string='Ocultar "Modelo de la grúa"',
         help="No se muestra en las tareas de esta empresa. El dato se conserva.",

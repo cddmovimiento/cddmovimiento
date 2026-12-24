@@ -55,3 +55,11 @@ def _llenar_empresa(env, tabla, campo):
             UPDATE {tabla} r
                SET task_id = o.tarea, vehicle_company_id = o.unidad, task_company_id = o.servicio
               FROM ({origen}) o WHERE o.id = r.id""")
+
+
+def uninstall_hook(env):
+    """Odoo no recupera solo el texto anterior de un campo: se regresa a "Pozo"."""
+    env.cr.execute("""
+        UPDATE ir_model_fields SET field_description = jsonb_build_object('en_US', 'Pozo')
+         WHERE model = 'project.task' AND name = 'pozo'""")
+    env["ir.model.fields"].invalidate_model(["field_description"])

@@ -8,7 +8,10 @@ class ProjectTask(models.Model):
     _inherit = ["gruascdd.perfil.mixin", "project.task"]
     _perfil_opcion_borrado = True
 
-    gruas_mostrar_ubicacion = fields.Boolean(compute="_compute_gruas_opciones", compute_sudo=True)
+    # Solo cambia el texto en pantalla, para todas las empresas. El nombre interno no se
+    # toca: lo usan los pedidos, los reportes y quizá Studio.
+    pozo = fields.Char(string="Ubicación")
+
     gruas_ocultar_modelo = fields.Boolean(compute="_compute_gruas_opciones", compute_sudo=True)
     gruas_ocultar_empleados = fields.Boolean(compute="_compute_gruas_opciones", compute_sudo=True)
 
@@ -24,7 +27,6 @@ class ProjectTask(models.Model):
         # activas, cada tarea se ve como corresponde a la suya.
         for tarea in self:
             empresa = tarea._gruas_empresa() or self.env.company
-            tarea.gruas_mostrar_ubicacion = empresa.gruas_mostrar_ubicacion
             tarea.gruas_ocultar_modelo = empresa.gruas_ocultar_modelo
             tarea.gruas_ocultar_empleados = empresa.gruas_ocultar_empleados
 

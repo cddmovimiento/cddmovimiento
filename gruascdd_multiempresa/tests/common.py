@@ -8,7 +8,7 @@ from odoo.addons.gruascdd_acceso_apps.tests.common import DatosAcceso
 
 PERFILES = ("consulta", "operador", "supervisor", "administrador")
 OPCIONES = (
-    "gruas_mostrar_ubicacion", "gruas_ocultar_modelo", "gruas_ocultar_empleados",
+    "gruas_ocultar_modelo", "gruas_ocultar_empleados",
     "gruas_bitacora_nueva", "gruas_solo_admin_elimina", "gruas_exigir_perfil",
 )
 

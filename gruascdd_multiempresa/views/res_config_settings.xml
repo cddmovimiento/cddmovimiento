@@ -7,9 +7,6 @@
         <field name="arch" type="xml">
             <xpath expr="//app[@name='general_settings']/block[@id='user_default_rights']" position="before">
                 <block title="Flota y Servicio externo" id="gruascdd_multiempresa">
-                    <setting company_dependent="1" help="En las tareas de esta empresa. El dato es el mismo.">
-                        <field name="gruas_mostrar_ubicacion"/>
-                    </setting>
                     <setting company_dependent="1" help="En las tareas de esta empresa. El dato se conserva.">
                         <field name="gruas_ocultar_modelo"/>
                     </setting>
