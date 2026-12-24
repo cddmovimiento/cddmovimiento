@@ -16,7 +16,10 @@
     "data": [
         "views/res_config_settings.xml",
         "views/project_task.xml",
+        "views/registros_flota.xml",
     ],
+    "pre_init_hook": "pre_init_hook",
+    "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,
     "auto_install": False,

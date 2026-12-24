@@ -10,7 +10,6 @@ class ProjectTask(models.Model):
 
     def _gruas_empresa(self):
         """Empresa de la tarea: la suya, la del proyecto o la del pedido. Vacía si no hay ninguna."""
-        self.ensure_one()
         tarea = self.sudo()
         return tarea.company_id or tarea.project_id.company_id or tarea.sale_order_id.company_id
 
