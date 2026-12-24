@@ -14,6 +14,7 @@
         "gruascdd_acceso_apps",
     ],
     "data": [
+        "security/reglas_empresa.xml",
         "views/res_config_settings.xml",
         "views/project_task.xml",
         "views/registros_flota.xml",

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: si alguien las activa, actualizar el módulo no las vuelve a apagar. -->
+<odoo noupdate="1">
+    <!-- Se activan cuando ya no hay registros sin empresa. Por eso los vacíos no se muestran a nadie. -->
+    <record id="regla_empresa_diesel" model="ir.rule">
+        <field name="name">Separación por empresa: diésel</field>
+        <field name="model_id" ref="gruascdd.model_fleet_vehicle_gas"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="regla_empresa_horometro" model="ir.rule">
+        <field name="name">Separación por empresa: horómetro</field>
+        <field name="model_id" ref="gruascdd.model_fleet_vehicle_hourmeter"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="regla_empresa_bitacora" model="ir.rule">
+        <field name="name">Separación por empresa: bitácora</field>
+        <field name="model_id" ref="gruascdd.model_project_binnacle"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Siguen al servicio o a la unidad, con la regla de Odoo: sin empresa, visibles para todas. -->
+    <record id="regla_empresa_servicio_bitacora" model="ir.rule">
+        <field name="name">Separación por empresa: bitácora de mantenimiento</field>
+        <field name="model_id" ref="gruascdd_fleet.model_fleet_vehicle_binnacle_services"/>
+        <field name="domain_force">[('parent_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="regla_empresa_servicio_verificacion" model="ir.rule">
+        <field name="name">Separación por empresa: verificación de mantenimiento</field>
+        <field name="model_id" ref="gruascdd_fleet.model_fleet_vehicle_verification_list"/>
+        <field name="domain_force">[('parent_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="regla_empresa_servicio_fallas" model="ir.rule">
+        <field name="name">Separación por empresa: fallas de mantenimiento</field>
+        <field name="model_id" ref="gruascdd_fleet.model_fleet_vehicle_failure_list"/>
+        <field name="domain_force">[('parent_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="regla_empresa_notificaciones" model="ir.rule">
+        <field name="name">Separación por empresa: notificaciones de mantenimiento</field>
+        <field name="model_id" ref="gruascdd_fleet.model_fleet_maintenance_notifications"/>
+        <field name="domain_force">[('vehicle_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>
