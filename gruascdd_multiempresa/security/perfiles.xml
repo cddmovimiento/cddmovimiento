@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="categoria_perfil" model="ir.module.category">
+        <field name="name">Perfil de Flota y Servicio externo</field>
+        <field name="description">Se elige uno por persona. Vale en todas sus empresas.</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <!-- Sin usuarios: se asignan a mano. Sin perfil, cada quien conserva los permisos que ya tenía. -->
+    <record id="perfil_consulta" model="res.groups">
+        <field name="name">Consulta</field>
+        <field name="category_id" ref="categoria_perfil"/>
+        <field name="comment">Ve e imprime. No crea, modifica ni elimina, aunque otro grupo se lo permita.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('project.group_project_user')),
+            (4, ref('industry_fsm.group_fsm_user')),
+            (4, ref('fleet.fleet_group_user')),
+        ]"/>
+    </record>
+    <record id="perfil_operador" model="res.groups">
+        <field name="name">Operador</field>
+        <field name="category_id" ref="categoria_perfil"/>
+        <field name="comment">Además crea y edita. Es el perfil de los usuarios de las apps.</field>
+        <field name="implied_ids" eval="[(4, ref('perfil_consulta'))]"/>
+    </record>
+    <record id="perfil_supervisor" model="res.groups">
+        <field name="name">Supervisor</field>
+        <field name="category_id" ref="categoria_perfil"/>
+        <field name="comment">Además archiva.</field>
+        <field name="implied_ids" eval="[(4, ref('perfil_operador'))]"/>
+    </record>
+    <record id="perfil_administrador" model="res.groups">
+        <field name="name">Administrador</field>
+        <field name="category_id" ref="categoria_perfil"/>
+        <field name="comment">Además elimina y configura los catálogos.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('perfil_supervisor')),
+            (4, ref('project.group_project_manager')),
+            (4, ref('industry_fsm.group_fsm_manager')),
+            (4, ref('fleet.fleet_group_manager')),
+        ]"/>
+    </record>
+
+    <!-- El usuario de Flota solo ve las unidades de las que es conductor. Con perfil,
+         todas las de sus empresas: las reglas por empresa de Odoo siguen aplicando. -->
+    <record id="regla_perfil_unidades" model="ir.rule">
+        <field name="name">Con perfil: todas las unidades de sus empresas</field>
+        <field name="model_id" ref="fleet.model_fleet_vehicle"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('perfil_consulta'))]"/>
+    </record>
+    <record id="regla_perfil_servicios" model="ir.rule">
+        <field name="name">Con perfil: todos los servicios de sus empresas</field>
+        <field name="model_id" ref="fleet.model_fleet_vehicle_log_services"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('perfil_consulta'))]"/>
+    </record>
+    <record id="regla_perfil_odometro" model="ir.rule">
+        <field name="name">Con perfil: todo el odómetro de sus empresas</field>
+        <field name="model_id" ref="fleet.model_fleet_vehicle_odometer"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('perfil_consulta'))]"/>
+    </record>
+</odoo>

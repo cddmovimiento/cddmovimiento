@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El reporte solo muestra el nombre del pedido, pero leerlo exigía permiso de Ventas. -->
+    <template id="sale_order_report_cdd_task" inherit_id="gruascdd_report.sale_order_report_cdd_task">
+        <xpath expr="//span[@t-field='doc.sale_order_id.name']" position="attributes">
+            <attribute name="t-field">doc.sudo().sale_order_id.name</attribute>
+        </xpath>
+    </template>
+</odoo>

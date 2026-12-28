@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_perfil_operador_servicios,perfil.operador.fleet.vehicle.log.services,fleet.model_fleet_vehicle_log_services,perfil_operador,1,1,1,0

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_acceso_apps_sale_order_line,acceso_apps.sale.order.line,sale.model_sale_order_line,group_acceso_apps,1,0,0,0
+access_acceso_apps_fleet_services,acceso_apps.fleet.vehicle.log.services,fleet.model_fleet_vehicle_log_services,group_acceso_apps,1,1,1,0
+access_acceso_apps_fleet_service_type,acceso_apps.fleet.service.type,fleet.model_fleet_service_type,group_acceso_apps,1,0,0,0
+access_acceso_apps_fleet_odometer,acceso_apps.fleet.vehicle.odometer,fleet.model_fleet_vehicle_odometer,group_acceso_apps,1,0,1,0
