@@ -178,6 +178,11 @@ class ProjectBinnacle(models.Model):
     def create(self, vals_list):
         results = []
         for vals in vals_list:
+            # Las apps de Servicio Externo envían el producto como texto ("123") y Odoo 17 ya no lo acepta.
+            product_id = vals.get("product_id")
+            if isinstance(product_id, str) and product_id.strip().isdecimal():
+                vals["product_id"] = int(product_id)
+
             # Obtener valores de `vals` o usar los valores del modelo
             date_end = vals.get("date_end", self.date_end)
             date_init = vals.get("date_init", self.date_init)
